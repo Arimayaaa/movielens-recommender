@@ -1,0 +1,446 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .ml { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .ml h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; line-height: 1.2; }
+  .ml h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .ml h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); color: var(--color-fg-muted); }
+  .ml p { margin: 0; }
+  .ml-lede { color: var(--color-fg-muted); max-width: 72ch; }
+  .ml-take { font-size: var(--cds-font-size-heading); max-width: 72ch; line-height: 1.45; }
+  .ml-take b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .ml-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+  .ml-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin-bottom: var(--cds-gap-sm); max-width: 90ch; }
+  .ml-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md) var(--cds-gap-lg); align-items: end; }
+  .ml-ctl { display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ml-ctl .ml-val { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .ml-ctl input[type=range] { width: 100%; accent-color: var(--color-fg); }
+  .ml-row { display: flex; justify-content: space-between; gap: var(--cds-gap-sm); }
+  .ml-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+  .ml-kpi .ml-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ml-kpi .ml-num { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0; white-space: nowrap; }
+  .ml-kpi .ml-note { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ml-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-md); }
+  .ml-mini { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--cds-gap-sm); margin-top: var(--cds-gap-md); }
+  .ml-mini .ml-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .ml-mini .ml-big { font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+  .ml-chart { position: relative; min-height: 120px; }
+  .ml-chart svg { display: block; overflow: visible; }
+  .ml-chart .tick text, .ml-chart .ml-axis-label { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .ml-chart .domain { stroke: var(--cds-chart-axis); }
+  .ml-chart .tick line { stroke: var(--cds-chart-grid); }
+  .ml-chart .ml-lbl { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+  .ml-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); white-space: nowrap; z-index: 2; font-variant-numeric: tabular-nums; }
+  .ml-tip .ml-tip-h { color: var(--cds-text-secondary); margin-bottom: 2px; }
+  .ml-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-bottom: var(--cds-gap-sm); }
+  .ml-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .ml-sw { width: 12px; height: 12px; border-radius: 2px; display: inline-block; }
+  .ml-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--cds-gap-md); margin-top: var(--cds-gap-md); }
+  .ml-lists ol { margin: 0; padding-left: 1.6em; font-size: var(--cds-font-size-body); display: flex; flex-direction: column; gap: 3px; }
+  .ml-lists li.ml-hit { font-weight: var(--cds-font-weight-medium); }
+  .ml-lists li.ml-hit::after { content: "  ✓ liked"; color: var(--color-good); font-size: var(--cds-font-size-caption); }
+  .ml details { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .ml details summary { cursor: pointer; color: var(--color-fg); font-size: var(--cds-font-size-body); }
+  .ml details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+  .ml-err { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+</style>
+
+<div class="ml">
+  <header id="intro">
+    <h1>MovieLens recommender: what works when you predict the future</h1>
+    <p class="ml-lede">MovieLens 32M: <span data-source="facts" data-field="ratings" data-row="0">—</span> ratings by <span data-source="facts" data-field="users" data-row="0">—</span> users on <span data-source="facts" data-field="movies" data-row="0">—</span> movies. Every model learns from ratings before 1 July 2023 and is scored on the movies each user rated 4 or 5 stars between 1 July and 13 October 2023: <span data-source="facts" data-field="test_users" data-row="0">—</span> users, <span data-source="facts" data-field="returning_users" data-row="0">—</span> of them with earlier ratings.</p>
+  </header>
+
+  <p class="ml-take" id="takeaway">Holding out a random 20% of ratings makes EASE look <b data-source="facts" data-field="inflation_x" data-row="0">—</b>x better than it is (recall@20 <b data-source="facts" data-field="random_ease_recall" data-row="0">—</b> vs <b data-source="facts" data-field="time_ease_recall" data-row="0">—</b> on the real future). On the future, a two-stage system (four candidate generators, then a LightGBM ranker) reaches NDCG@10 <b data-source="facts" data-field="ranker_ndcg" data-row="0">—</b>, <b data-source="facts" data-field="lift_vs_popularity_pct" data-row="0">—</b>% above the best single model, recent popularity (<b data-source="facts" data-field="popularity_ndcg" data-row="0">—</b>).</p>
+
+  <section class="ml-card" id="controls" aria-label="Controls">
+    <div class="ml-controls">
+      <label class="ml-ctl">Users
+        <select class="dash-select" id="ctl-seg" aria-label="User segment">
+          <option value="All returning users">All returning users</option>
+          <option value="New (0)">New users (no earlier ratings)</option>
+          <option value="1-49">1-49 earlier ratings</option>
+          <option value="50-199">50-199 earlier ratings</option>
+          <option value="200-999">200-999 earlier ratings</option>
+          <option value="1000+">1000+ earlier ratings</option>
+        </select>
+      </label>
+      <label class="ml-ctl">Measure
+        <select class="dash-select" id="ctl-metric" aria-label="Accuracy measure">
+          <option value="ndcg10">NDCG@10 (ranking quality of the top 10)</option>
+          <option value="recall20">Recall@20 (share of liked movies in the top 20)</option>
+          <option value="hit10">Hit@10 (users with a liked movie in the top 10)</option>
+        </select>
+      </label>
+      <label class="ml-ctl"><span class="ml-row"><span>Variety weight (MMR λ)</span><span class="ml-val" data-draw="o-lam"></span></span>
+        <input type="range" id="ctl-lam" min="0" max="8" step="1" value="0" aria-label="MMR lambda: 1 is pure relevance">
+      </label>
+    </div>
+  </section>
+
+  <section class="ml-kpis" id="kpis">
+    <div class="ml-card ml-kpi" id="kpi-ranker" data-embeddable>
+      <div class="ml-label">Two-stage ranker</div>
+      <div class="ml-num"><span class="dash-skeleton" data-draw="k-ranker" data-source="seg_kpi" data-field="ranker" data-row="0">—</span></div>
+      <div class="ml-note">in the chosen users and measure</div>
+    </div>
+    <div class="ml-card ml-kpi" id="kpi-best">
+      <div class="ml-label">Best single model</div>
+      <div class="ml-num"><span class="dash-skeleton" data-draw="k-best" data-source="seg_kpi" data-field="best_value" data-row="0">—</span></div>
+      <div class="ml-note" data-draw="k-best-name" data-source="seg_kpi" data-field="best_model" data-row="0">—</div>
+    </div>
+    <div class="ml-card ml-kpi" id="kpi-lift">
+      <div class="ml-label">Ranker vs best single model</div>
+      <div class="ml-num"><span class="dash-skeleton" data-draw="k-lift" data-source="seg_kpi" data-field="lift_pct" data-row="0">—</span></div>
+      <div class="ml-note">relative change</div>
+    </div>
+    <div class="ml-card ml-kpi" id="kpi-users">
+      <div class="ml-label">Users in this group</div>
+      <div class="ml-num"><span class="dash-skeleton" data-draw="k-users" data-source="seg_kpi" data-field="users" data-row="0">—</span></div>
+      <div class="ml-note">who rated at least one movie 4+ in the test window</div>
+    </div>
+  </section>
+
+  <section class="ml-card" id="model-compare" data-embeddable>
+    <h2>Models on the test window</h2>
+    <p class="ml-sub">Each model scores every movie a user has not rated yet; bars show the chosen measure for the chosen users. New users have no history, so they only get the popularity list. Point at a bar for every measure.</p>
+    <div class="ml-chart" data-draw="cmp-chart" data-source="seg_models"></div>
+  </section>
+
+  <section class="ml-grid2">
+    <div class="ml-card" id="split-check" data-embeddable>
+      <h2>Random holdout vs the future</h2>
+      <p class="ml-sub">Same returning users and models (no recency weighting). The random split hides 20% of each user's ratings from their whole history and trains on everything else, including later ratings. Recall@20.</p>
+      <div class="ml-legend">
+        <span><i class="ml-sw" style="background: var(--cds-chart-muted)"></i>Random 20% holdout</span>
+        <span><i class="ml-sw ml-sw-time"></i>Time-based (future window)</span>
+      </div>
+      <div class="ml-chart" data-draw="split-chart" data-source="splits"></div>
+    </div>
+    <div class="ml-card" id="importance" data-embeddable>
+      <h2>What the ranker relies on</h2>
+      <p class="ml-sub">Share of total split gain in the LightGBM LambdaRank model, top 10 of 26 features. A rank is a generator's position for the movie; age is days since the movie's first rating.</p>
+      <div class="ml-chart" data-draw="imp-bars" data-source="importance"></div>
+    </div>
+  </section>
+
+  <section class="ml-card" id="variety" data-embeddable>
+    <h2>Accuracy vs variety</h2>
+    <p class="ml-sub">MMR re-picks each top 10 from the ranker's top 100, trading relevance against genre overlap with movies already picked. λ = 1 is the plain ranker. All returning users. The ringed point is the λ chosen above.</p>
+    <div class="ml-chart" data-draw="mmr-chart" data-source="mmr"></div>
+    <div class="ml-mini">
+      <div><div class="ml-label">NDCG@10</div><div class="ml-big"><span data-draw="m-ndcg" data-source="mmr_sel" data-field="ndcg10" data-row="0">—</span></div></div>
+      <div><div class="ml-label">change vs λ = 1</div><div class="ml-big"><span data-draw="m-ndcg-chg" data-source="mmr_sel" data-field="ndcg_change_pct" data-row="0">—</span></div></div>
+      <div><div class="ml-label">Genre diversity</div><div class="ml-big"><span data-draw="m-div" data-source="mmr_sel" data-field="diversity10" data-row="0">—</span></div></div>
+      <div><div class="ml-label">change vs λ = 1</div><div class="ml-big"><span data-draw="m-div-chg" data-source="mmr_sel" data-field="diversity_change_pct" data-row="0">—</span></div></div>
+      <div><div class="ml-label">Slots from top-1% movies</div><div class="ml-big"><span data-draw="m-head" data-source="mmr_sel" data-field="head_share_pct" data-row="0">—</span></div></div>
+    </div>
+  </section>
+
+  <section class="ml-card" id="lists" data-embeddable>
+    <h2>Real lists for one user</h2>
+    <p class="ml-sub">24 randomly picked returning users with 50-1000 earlier ratings. Left: their latest 4-5 star ratings before 1 July. Then each model's top 10; a tick marks a movie the user went on to rate 4+ between July and October.</p>
+    <label class="ml-ctl" style="max-width: 360px">User
+      <select class="dash-select" data-draw="user-pick" data-source="examples" aria-label="Example user"></select>
+    </label>
+    <div class="ml-lists" data-source="examples">
+      <div><h3>Recent 4-5 star ratings</h3><ol data-draw="list-recent"></ol></div>
+      <div><h3>Popularity (30 days)</h3><ol data-draw="list-pop"></ol></div>
+      <div><h3>EASE</h3><ol data-draw="list-ease"></ol></div>
+      <div><h3>Two-stage ranker</h3><ol data-draw="list-ranker"></ol></div>
+    </div>
+  </section>
+
+  <details id="method">
+    <summary>Method and assumptions</summary>
+    <ul>
+      <li>Data: MovieLens 32M (Harper and Konstan, 2015), processed with DuckDB from Parquet. A rating of 4 or more counts as a liked movie. Timestamps are when a rating was entered, not when the film was watched.</li>
+      <li>Time split: the candidate generators are fit on ratings before 1 April 2023 and tuned on April-June; the ranker learns from April-June labels. Everything is then refit on ratings before 1 July and tested on 1 July - 13 October 2023. No test data is used for tuning.</li>
+      <li>Generators: popularity over the last 30 days, ItemKNN (cosine, 400 neighbours), PureSVD (128 factors), EASE (L2 500), each over the 15,000 most-rated movies, with user history weighted by recency where it helped on validation.</li>
+      <li>Ranker: LightGBM LambdaRank on about 220 candidates per user with 26 features (generator scores and ranks, movie popularity, trend, quality and age, user activity, genre affinity, release-year and popularity gaps).</li>
+      <li>Only <span data-source="facts" data-field="candidate_recall_pct" data-row="0">—</span>% of liked test movies are in the candidate pool, and <span data-source="facts" data-field="new_item_share_pct" data-row="0">—</span>% had no ratings before 1 July, so no model here can recommend them.</li>
+      <li>New users score high with popularity because people rate well-known films right after signing up; that is not a solved cold start.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+  // ---------- loaders: each file is {rows, meta} ----------
+  for (const id of ['segments', 'splits', 'mmr', 'importance', 'examples', 'facts']) {
+    dash.loader(id, {
+      description: 'Each file is JSON {rows, meta}: the rows are the data, meta holds the export script and its input.',
+      fn: ({ answer }) => {
+        if (!answer || !Array.isArray(answer.rows)) throw new Error('File has no rows array');
+        return { data: answer.rows, columns: Object.keys(answer.rows[0] || {}), meta: answer.meta || [] };
+      },
+    });
+  }
+</script>
+
+<script>
+  // ---------- calculations ----------
+  window.ML = {
+    MODELS: ['Popularity (30 days)', 'ItemKNN', 'PureSVD', 'EASE', 'Two-stage ranker'],
+    SEGS: ['All returning users', 'New (0)', '1-49', '50-199', '200-999', '1000+'],
+    METRICS: { ndcg10: 'NDCG@10', recall20: 'Recall@20', hit10: 'Hit@10' },
+    LAMS: [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2],
+    params() {
+      const p = dash.params();
+      const M = window.ML;
+      return {
+        seg: M.SEGS.includes(p.seg) ? p.seg : 'All returning users',
+        metric: p.metric in M.METRICS ? p.metric : 'ndcg10',
+        lam: M.LAMS.includes(+p.lam) ? +p.lam : 1,
+        user: p.user ? +p.user : null,
+      };
+    },
+  };
+
+  dash.calc('seg_models', {
+    inputs: ['segments'],
+    title: 'Every model in the chosen user group',
+    description: 'Accuracy and beyond-accuracy measures of each model for the chosen user group.',
+    fn: (segments) => {
+      const p = window.ML.params();
+      return segments.filter((r) => r.segment === p.seg).map((r) => ({
+        model: r.model, users: +r.users, ndcg10: +r.ndcg10, recall20: +r.recall20, hit10: +r.hit10,
+        coverage10: +r.coverage10, head_share10: +r.head_share10, diversity10: +r.diversity10,
+      }));
+    },
+  });
+
+  dash.calc('seg_kpi', {
+    inputs: ['segments'],
+    title: 'Ranker vs best single model, chosen group and measure',
+    description: 'The ranker\'s value, the best of the four single models and the relative change, for the chosen user group and measure.',
+    fn: (segments) => {
+      const p = window.ML.params();
+      const rows = segments.filter((r) => r.segment === p.seg);
+      if (!rows.length) return [];
+      const ranker = rows.find((r) => r.model === 'Two-stage ranker');
+      const singles = rows.filter((r) => r.model !== 'Two-stage ranker').sort((a, b) => b[p.metric] - a[p.metric]);
+      const best = singles[0];
+      const r4 = (v) => Math.round(10000 * v) / 10000;
+      return [{
+        ranker: ranker ? r4(+ranker[p.metric]) : null,
+        best_model: best.model, best_value: r4(+best[p.metric]),
+        lift_pct: ranker ? Math.round(1000 * (ranker[p.metric] / best[p.metric] - 1)) / 10 : null,
+        users: +best.users,
+      }];
+    },
+  });
+
+  dash.calc('mmr_sel', {
+    inputs: ['mmr'],
+    title: 'MMR outcome at the chosen λ',
+    description: 'NDCG@10, genre diversity and blockbuster share at the chosen λ, with changes relative to the plain ranker (λ = 1).',
+    fn: (mmr) => {
+      const p = window.ML.params();
+      const at = mmr.find((r) => Math.abs(+r.lambda - p.lam) < 1e-9);
+      const base = mmr.find((r) => +r.lambda === 1);
+      if (!at || !base) return [];
+      return [{
+        lambda: +at.lambda, ndcg10: Math.round(10000 * at.ndcg10) / 10000,
+        ndcg_change_pct: Math.round(1000 * (at.ndcg10 / base.ndcg10 - 1)) / 10,
+        diversity10: Math.round(1000 * at.diversity10) / 1000,
+        diversity_change_pct: Math.round(1000 * (at.diversity10 / base.diversity10 - 1)) / 10,
+        head_share_pct: Math.round(1000 * at.head_share10) / 10,
+      }];
+    },
+  });
+</script>
+
+<script>
+  // ---------- controls ----------
+  (function () {
+    const each = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
+    each('#ctl-seg', (el) => el.addEventListener('change', () => dash.setParams({ seg: el.value })));
+    each('#ctl-metric', (el) => el.addEventListener('change', () => dash.setParams({ metric: el.value })));
+    each('#ctl-lam', (el) => el.addEventListener('input', () => dash.setParams({ lam: window.ML.LAMS[+el.value] })));
+    dash.onData(() => {
+      const p = window.ML.params();
+      const set = (sel, v) => each(sel, (el) => { if (document.activeElement !== el) el.value = v; });
+      set('#ctl-seg', p.seg); set('#ctl-metric', p.metric); set('#ctl-lam', String(window.ML.LAMS.indexOf(p.lam)));
+      each('.ml-sw-time', (el) => { el.style.background = dash.colors[0]; });
+    });
+  })();
+</script>
+
+<script>
+  // ---------- text ----------
+  (function () {
+    const fmt = (metric, v) => (v === null || v === undefined ? '—' : metric === 'hit10' ? d3.format('.1%')(v) : d3.format('.3f')(v));
+    dash.draw('o-lam', (el) => { const l = window.ML.params().lam; el.textContent = l === 1 ? '1.0 (plain ranker)' : d3.format('.1f')(l); });
+    const kpi = (name, get) => dash.draw(name, (el) => {
+      const d = dash.data('seg_kpi');
+      if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+      el.textContent = d.status === 'ok' && d.data && d.data[0] ? get(d.data[0], window.ML.params().metric) : '—';
+    });
+    kpi('k-ranker', (r, m) => (r.ranker === null ? 'n/a' : fmt(m, r.ranker)));
+    kpi('k-best', (r, m) => fmt(m, r.best_value));
+    kpi('k-best-name', (r) => r.best_model);
+    kpi('k-lift', (r) => (r.lift_pct === null ? 'n/a' : (r.lift_pct > 0 ? '+' : '') + r.lift_pct + '%'));
+    kpi('k-users', (r) => d3.format(',')(r.users));
+    const mini = (name, get) => dash.draw(name, (el) => {
+      const d = dash.data('mmr_sel');
+      el.textContent = d.status === 'ok' && d.data && d.data[0] ? get(d.data[0]) : '—';
+    });
+    const signed = (v) => (v > 0 ? '+' : '') + v + '%';
+    mini('m-ndcg', (r) => d3.format('.4f')(r.ndcg10));
+    mini('m-ndcg-chg', (r) => signed(r.ndcg_change_pct));
+    mini('m-div', (r) => d3.format('.3f')(r.diversity10));
+    mini('m-div-chg', (r) => signed(r.diversity_change_pct));
+    mini('m-head', (r) => r.head_share_pct + '%');
+  })();
+</script>
+
+<script>
+  // ---------- example users ----------
+  (function () {
+    const users = (rows) => [...new Map(rows.map((r) => [+r.user, r])).values()];
+    const current = (rows) => {
+      const us = users(rows); const p = window.ML.params();
+      return us.find((u) => +u.user === p.user) || us[0];
+    };
+    dash.draw('user-pick', (sel) => {
+      const d = dash.data('examples');
+      if (d.status !== 'ok') { sel.replaceChildren(); return; }
+      const us = users(d.data);
+      sel.replaceChildren(...us.map((u) => new Option(`User ${u.user}: ${u.history_ratings} earlier ratings, liked ${u.liked_in_test} in the test window`, String(u.user))));
+      const cur = current(d.data);
+      if (cur) sel.value = String(cur.user);
+      sel.onchange = () => dash.setParams({ user: +sel.value });
+    });
+    const list = (name, label) => dash.draw(name, (ol) => {
+      const d = dash.data('examples');
+      ol.replaceChildren();
+      if (d.status === 'error') { const li = document.createElement('li'); li.className = 'ml-err'; li.textContent = 'Lists failed to load.'; ol.appendChild(li); return; }
+      if (d.status !== 'ok') return;
+      const cur = current(d.data); if (!cur) return;
+      d.data.filter((r) => +r.user === +cur.user && r.list === label).sort((a, b) => a.rank - b.rank).forEach((r) => {
+        const li = document.createElement('li');
+        li.textContent = r.title;
+        if (r.hit === true || r.hit === 'true') li.className = 'ml-hit';
+        ol.appendChild(li);
+      });
+    });
+    list('list-recent', 'Recent 4-5 star ratings');
+    list('list-pop', 'Popularity (30 days)');
+    list('list-ease', 'EASE');
+    list('list-ranker', 'Two-stage ranker');
+  })();
+</script>
+
+<script>
+  // ---------- charts ----------
+  (function () {
+    const M = window.ML;
+    const color = (m) => dash.colors[M.MODELS.indexOf(m) % dash.colors.length];
+    const tip = (el) => { const t = document.createElement('div'); t.className = 'ml-tip'; t.hidden = true; el.appendChild(t); return t; };
+    function showTip(t, el, x, y, head, lines) {
+      t.replaceChildren();
+      const h = document.createElement('div'); h.className = 'ml-tip-h'; h.textContent = head; t.appendChild(h);
+      for (const text of lines) { const row = document.createElement('div'); row.textContent = text; t.appendChild(row); }
+      t.hidden = false;
+      t.style.left = Math.max(0, Math.min(el.clientWidth - t.offsetWidth, x + 12)) + 'px';
+      t.style.top = Math.max(0, y - 10) + 'px';
+    }
+    const failed = (el, msg) => { el.replaceChildren(); const p = document.createElement('p'); p.className = 'ml-err'; p.textContent = msg; el.appendChild(p); };
+    const placeholder = (el) => { el.replaceChildren(); el.textContent = '—'; };
+
+    function hbars(el, rows, opts) {
+      el.replaceChildren();
+      const W = el.clientWidth, rowH = opts.rowH || 30, H = rows.length * rowH + 6;
+      const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', opts.aria);
+      let lw = 0; const probe = svg.append('g');
+      rows.forEach((r) => { lw = Math.max(lw, probe.append('text').attr('class', 'ml-lbl').text(r.label).node().getComputedTextLength()); });
+      probe.remove();
+      const l = lw + 10;
+      const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.value) || 1]).range([0, Math.max(20, W - l - 64)]);
+      const t = tip(el);
+      const g = svg.selectAll('g.r').data(rows).join('g').attr('class', 'r').attr('transform', (r, i) => `translate(0,${i * rowH + 3})`);
+      g.append('text').attr('class', 'ml-lbl').attr('x', lw).attr('y', rowH / 2).attr('dy', '0.32em').attr('text-anchor', 'end').text((r) => r.label);
+      g.append('rect').attr('x', l).attr('y', 5).attr('height', rowH - 12).attr('rx', 3).attr('width', (r) => Math.max(1, x(r.value))).style('fill', (r) => r.color);
+      g.append('text').attr('class', 'ml-lbl').attr('x', (r) => l + x(r.value) + 6).attr('y', rowH / 2).attr('dy', '0.32em').text((r) => opts.fmt(r.value));
+      g.append('rect').attr('width', W).attr('height', rowH).attr('fill', 'transparent')
+        .on('pointermove', (ev, r) => { const [mx, my] = d3.pointer(ev, el); showTip(t, el, mx, my, r.label, r.tip); })
+        .on('pointerleave', () => { t.hidden = true; });
+    }
+
+    dash.draw('cmp-chart', (el) => {
+      const d = dash.data('seg_models');
+      if (d.status === 'error') return failed(el, 'Model results failed to load.');
+      if (d.status !== 'ok' || !d.data || !d.data.length) return placeholder(el);
+      const p = M.params(); const name = M.METRICS[p.metric];
+      const fmt = p.metric === 'hit10' ? d3.format('.1%') : d3.format('.3f');
+      const rows = M.MODELS.map((m) => d.data.find((r) => r.model === m)).filter(Boolean).reverse().map((r) => ({
+        label: r.model, value: r[p.metric], color: color(r.model),
+        tip: [`${name}  ${fmt(r[p.metric])}`, `NDCG@10  ${d3.format('.3f')(r.ndcg10)}`, `Recall@20  ${d3.format('.3f')(r.recall20)}`,
+              `Hit@10  ${d3.format('.1%')(r.hit10)}`, `Catalogue coverage  ${d3.format('.1%')(r.coverage10)}`,
+              `Slots from top-1% movies  ${d3.format('.1%')(r.head_share10)}`, `Users  ${d3.format(',')(r.users)}`],
+      }));
+      hbars(el, rows, { aria: `Bar chart of ${name} by model`, fmt });
+    });
+
+    dash.draw('imp-bars', (el) => {
+      const d = dash.data('importance');
+      if (d.status === 'error') return failed(el, 'Feature importance failed to load.');
+      if (d.status !== 'ok' || !d.data.length) return placeholder(el);
+      const rows = d.data.slice().sort((a, b) => b.share - a.share).slice(0, 10).map((r) => ({
+        label: r.feature, value: 100 * r.share, color: dash.colors[0], tip: [`${d3.format('.1f')(100 * r.share)}% of total gain`],
+      }));
+      hbars(el, rows, { aria: 'Bar chart of ranker feature importance', fmt: (v) => d3.format('.1f')(v) + '%', rowH: 26 });
+    });
+
+    dash.draw('split-chart', (el) => {
+      const d = dash.data('splits');
+      if (d.status === 'error') return failed(el, 'The split comparison failed to load.');
+      if (d.status !== 'ok' || !d.data.length) return placeholder(el);
+      el.replaceChildren();
+      const W = el.clientWidth, H = 250, m = { t: 18, r: 8, b: 30, l: 40 };
+      const models = ['Popularity (all time)', 'Popularity (90 days)', 'EASE'];
+      const splits = ['Random 20% holdout', 'Time-based (future window)'];
+      const fill = { 'Random 20% holdout': 'var(--cds-chart-muted)', 'Time-based (future window)': dash.colors[0] };
+      const x0 = d3.scaleBand().domain(models).range([m.l, W - m.r]).padding(0.25);
+      const x1 = d3.scaleBand().domain(splits).range([0, x0.bandwidth()]).padding(0.08);
+      const y = d3.scaleLinear().domain([0, d3.max(d.data, (r) => +r.recall20) * 1.15]).range([H - m.b, m.t]);
+      const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Grouped bar chart of recall at 20 under a random and a time-based split');
+      svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(d3.format('.2f')).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+      svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickSize(0).tickPadding(8));
+      const t = tip(el);
+      const g = svg.selectAll('g.b').data(d.data).join('g').attr('class', 'b');
+      g.append('rect').attr('x', (r) => x0(r.model) + x1(r.split)).attr('width', x1.bandwidth()).attr('y', (r) => y(+r.recall20))
+        .attr('height', (r) => Math.max(1, y(0) - y(+r.recall20))).attr('rx', 3).style('fill', (r) => fill[r.split])
+        .on('pointermove', (ev, r) => { const [mx, my] = d3.pointer(ev, el); showTip(t, el, mx, my, `${r.model}, ${r.split}`, [`Recall@20  ${d3.format('.3f')(r.recall20)}`, `NDCG@10  ${d3.format('.3f')(r.ndcg10)}`]); })
+        .on('pointerleave', () => { t.hidden = true; });
+      g.append('text').attr('class', 'ml-lbl').attr('text-anchor', 'middle').attr('x', (r) => x0(r.model) + x1(r.split) + x1.bandwidth() / 2)
+        .attr('y', (r) => y(+r.recall20) - 4).text((r) => d3.format('.3f')(r.recall20));
+    });
+
+    dash.draw('mmr-chart', (el) => {
+      const d = dash.data('mmr');
+      if (d.status === 'error') return failed(el, 'The MMR sweep failed to load.');
+      if (d.status !== 'ok' || !d.data.length) return placeholder(el);
+      el.replaceChildren();
+      const p = M.params();
+      const rows = d.data.map((r) => ({ lam: +r.lambda, x: +r.diversity10, y: +r.ndcg10, head: +r.head_share10, cov: +r.coverage10 })).sort((a, b) => a.x - b.x);
+      const W = el.clientWidth, H = 260, m = { t: 12, r: 16, b: 36, l: 52 };
+      const x = d3.scaleLinear().domain(d3.extent(rows, (r) => r.x)).nice().range([m.l, W - m.r]);
+      const y = d3.scaleLinear().domain(d3.extent(rows, (r) => r.y)).nice().range([H - m.b, m.t]);
+      const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', 'Line chart of NDCG at 10 against genre diversity for each MMR lambda');
+      svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(d3.format('.3f')).tickSize(-(W - m.l - m.r))).call((g) => g.select('.domain').remove());
+      svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(5).tickFormat(d3.format('.2f')).tickSize(0).tickPadding(8));
+      svg.append('text').attr('class', 'ml-axis-label').attr('x', W - m.r).attr('y', H - 2).attr('text-anchor', 'end').text('Genre diversity of the top 10 →');
+      svg.append('text').attr('class', 'ml-axis-label').attr('x', m.l).attr('y', m.t - 2).text('NDCG@10');
+      svg.append('path').datum(rows).attr('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2).attr('d', d3.line().x((r) => x(r.x)).y((r) => y(r.y)));
+      const t = tip(el);
+      svg.selectAll('circle.p').data(rows).join('circle').attr('class', 'p').attr('cx', (r) => x(r.x)).attr('cy', (r) => y(r.y))
+        .attr('r', (r) => (r.lam === p.lam ? 7 : 4)).style('fill', dash.colors[0])
+        .style('stroke', (r) => (r.lam === p.lam ? 'var(--color-fg)' : 'var(--color-panel)')).style('stroke-width', 2);
+      svg.selectAll('circle.h').data(rows).join('circle').attr('class', 'h').attr('cx', (r) => x(r.x)).attr('cy', (r) => y(r.y)).attr('r', 14).attr('fill', 'transparent').style('cursor', 'pointer')
+        .on('pointermove', (ev, r) => { const [mx, my] = d3.pointer(ev, el); showTip(t, el, mx, my, `λ = ${d3.format('.1f')(r.lam)}`, [`NDCG@10  ${d3.format('.4f')(r.y)}`, `Genre diversity  ${d3.format('.3f')(r.x)}`, `Slots from top-1% movies  ${d3.format('.1%')(r.head)}`, `Catalogue coverage  ${d3.format('.1%')(r.cov)}`]); })
+        .on('pointerleave', () => { t.hidden = true; })
+        .on('click', (ev, r) => dash.setParams({ lam: r.lam }));
+    });
+  })();
+</script>

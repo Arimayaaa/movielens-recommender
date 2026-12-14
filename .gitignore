@@ -1,0 +1,7 @@
+data/raw/
+data/processed/
+reports_run.log
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/

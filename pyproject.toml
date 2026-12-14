@@ -1,0 +1,9 @@
+[project]
+name = "movielens-recommender"
+version = "1.0.0"
+description = "Two-stage movie recommender on MovieLens 32M with time-based evaluation"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
